@@ -194,6 +194,13 @@ sigue disponible para consultar conteos, pero ya no lo ejecuta este workflow.
 
 ## Carga validada sin backup
 
+Matrícula asigna una fecha de registro fija por documento: `28/07/2025` en la
+transformación de 2025 y `28/07/2026` en la de 2026. Reemplaza la fecha original
+del Excel (o crea la columna si falta), sin modificar el año de ingreso del niño.
+Salesforce recibe `FECHA_DE_REGISTRO__c` como `2025-07-28` o `2026-07-28`.
+Esta fecha es una convención del proceso, no la fecha real de inscripción.
+El filtro de DNI sigue conservando la primera fila del consolidado.
+
 Un push a `main` ejecuta preparación y validación solo si el mensaje del commit
 incluye `[probar-etl]`. El job de carga permanece desactivado en eventos push:
 requiere ejecución manual desde `main` con `cargar_salesforce` activado.

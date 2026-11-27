@@ -22,6 +22,8 @@ CARPETA_SALIDA.mkdir(parents=True, exist_ok=True)
 SALIDA = CARPETA_SALIDA / "consolidado_matricula_afterschool_2025_UNICO.csv"
 SALIDA_CALIDAD = CARPETA_SALIDA / "consolidado_matricula_afterschool_2025_CALIDAD.xlsx"
 
+FECHA_REGISTRO_DOCUMENTO = "28/07/2025"
+
 # === FUNCIONES DE APOYO ======================================================
 def _excel_error_tokens():
     """Define las cadenas de texto que representan errores comunes en Excel."""
@@ -118,46 +120,15 @@ def codebook(df):
     resumen = resumen.reset_index().rename(columns={"index": "Variable"})
     return resumen
 
-# --- NUEVO: FUNCIÓN PARA TRANSFORMAR FECHA DE REGISTRO ---
-def transformar_fecha_registro(valor):
-    """
-    Toma un valor de la columna 'FECHA DE REGISTRO' y lo transforma
-    a una fecha válida (como objeto datetime) o a nulo (NaT).
-    """
-    # --- PASO 1: Intentar convertir el valor a fecha ---
-    fecha_dt = pd.to_datetime(valor, errors='coerce', dayfirst=True)
+def fijar_fecha_registro(df: pd.DataFrame) -> pd.DataFrame:
+    """Asigna la fecha acordada del documento a todas sus matrículas."""
+    resultado = df.copy()
+    columna = _find_col(resultado, ["FECHA DE REGISTRO", "FECHA REGISTRO"])
+    if columna and columna != "FECHA DE REGISTRO":
+        resultado = resultado.rename(columns={columna: "FECHA DE REGISTRO"})
+    resultado["FECHA DE REGISTRO"] = FECHA_REGISTRO_DOCUMENTO
+    return resultado
 
-    if pd.notna(fecha_dt):
-        return fecha_dt
-
-    # --- PASO 2: Si la conversión falló, es un string especial ---
-    if not isinstance(valor, str):
-        return np.nan
-
-    s = valor.lower().strip()
-
-    # --- PASO 3: Aplicar las reglas de mapeo ---
-    if s == '<na>':
-        return np.nan
-
-    if s == 'set24':
-        return pd.Timestamp(2024, 9, 1)
-
-    if s == 'abr - ago':
-        return pd.Timestamp(2025, 4, 1)
-
-    meses_map_2025 = {
-        'agosto': 8, 'septiembre': 9, 'octubre': 10, 'abr': 4,
-        'enero': 1, 'febrero': 2, 'marzo': 3, 'mayo': 5,
-        'junio': 6, 'julio': 7, 'noviembre': 11, 'diciembre': 12
-    }
-
-    if s in meses_map_2025:
-        mes_num = meses_map_2025[s]
-        return pd.Timestamp(2025, mes_num, 1)
-
-    return np.nan
-# --- FIN FUNCIÓN ---
 
 # === LIMPIEZA DE ENCABEZADOS Y CELDAS =======================================
 def _limpiar_encabezados(cols):
@@ -470,23 +441,9 @@ def main():
     else:
         print("No se encontró la columna 'CONDICIÓN ACTUAL'.")
 
-    # --- NUEVO: Transformación de FECHA DE REGISTRO ---
-    col_fecha_reg = _find_col(consolidado, ["FECHA DE REGISTRO", "FECHA REGISTRO"])
-
-    if col_fecha_reg:
-        # 1. Aplicar la función de transformación (devuelve objetos datetime o NaT)
-        datetime_series = consolidado[col_fecha_reg].apply(transformar_fecha_registro)
-
-        # 2. Formatear a string dd/mm/YYYY
-        string_series = datetime_series.dt.strftime('%d/%m/%Y')
-
-        # 3. Reemplazar 'NaT' (que es un string) por un nulo real
-        consolidado[col_fecha_reg] = string_series.replace('NaT', np.nan)
-
-        print(f"- '{col_fecha_reg}' transformada y formateada (dd/mm/YYYY).")
-    else:
-        print("No se encontró la columna 'FECHA DE REGISTRO'.")
-    # --- FIN NUEVO ---
+    # Fecha fija según el documento, independientemente del valor de origen.
+    consolidado = fijar_fecha_registro(consolidado)
+    print(f"- FECHA DE REGISTRO fijada a {FECHA_REGISTRO_DOCUMENTO} para todas las filas.")
 
     # <--- FIN: PASO DE UNIFORMIZACIÓN ---
 
