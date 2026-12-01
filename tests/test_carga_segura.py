@@ -276,8 +276,8 @@ class CargaSeguraTests(unittest.TestCase):
         pasos = w["jobs"]["etl"]["steps"]
         fuentes = [i for i, s in enumerate(pasos) if 'python "etl/procesos/' in s.get("run", "") and "/carga/" not in s["run"]]
         preparados = [i for i, s in enumerate(pasos) if '/carga/' in s.get("run", "")]
-        self.assertEqual(len(fuentes), 41)
-        self.assertEqual(len(preparados), 9)
+        self.assertEqual(len(fuentes), 46)
+        self.assertEqual(len(preparados), 10)
         self.assertLess(max(fuentes), min(preparados))
         self.assertEqual(w["jobs"]["cargar"]["needs"], "etl")
         self.assertIn("refs/heads/main", w["jobs"]["cargar"]["if"])

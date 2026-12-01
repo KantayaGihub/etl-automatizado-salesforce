@@ -211,6 +211,19 @@ def procesar_hoja(df, area_nombre, momento):
         print(f"No se encontró DNI en hoja {area_nombre} {momento}")
         return None
 
+    # Filtrar dentro de esta hoja antes de cruzar promedios, logros y datos del alumno.
+    df2["DNI"] = df2["DNI"].astype("string").str.strip().str.replace(r"\.0+$", "", regex=True)
+    sin_dni = df2["DNI"].isna() | df2["DNI"].eq("").fillna(False)
+    df2 = df2.loc[~sin_dni].copy()
+    duplicados = df2["DNI"].duplicated(keep="first")
+    df2 = df2.loc[~duplicados].copy()
+    print(
+        f"{area_nombre} {momento}: {int(sin_dni.sum())} filas sin DNI omitidas; "
+        f"{int(duplicados.sum())} duplicadas omitidas (se conserva la primera)."
+    )
+    if df2.empty:
+        return None
+
     metadata_cols = [
         "DNI",
         "APELLIDOS Y NOMBRES",
