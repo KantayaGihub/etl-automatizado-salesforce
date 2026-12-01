@@ -100,6 +100,29 @@ jobs:
     - name: Ejecutar Consolidacion - Matricula
       run: python "etl/procesos/consolidacion/3_matricula.py"
 
+    - name: Ejecutar Calificaciones Area Competencia 2025 - Descargar
+      env:
+        AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+        AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+        AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      run: python "etl/procesos/2025/4. calificaciones_area_competencia/01_descarga.py"
+
+    - name: Ejecutar Calificaciones Area Competencia 2025 - Transformacion
+      run: python "etl/procesos/2025/4. calificaciones_area_competencia/02_transformacion.py"
+
+    - name: Ejecutar Calificaciones Area Competencia 2026 - Descargar
+      env:
+        AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+        AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+        AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      run: python "etl/procesos/2026/4. calificaciones_area_competencia/01_descarga.py"
+
+    - name: Ejecutar Calificaciones Area Competencia 2026 - Transformacion
+      run: python "etl/procesos/2026/4. calificaciones_area_competencia/02_transformacion.py"
+
+    - name: Ejecutar Consolidacion - Calificaciones Area Competencia
+      run: python "etl/procesos/consolidacion/4_calificaciones_area_competencia.py"
+
     - name: Ejecutar Ficha Social (fuente compartida) - Descargar
       env:
         GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
@@ -237,6 +260,14 @@ jobs:
         SF_PASSWORD: ${{ secrets.SF_PASSWORD }}
         SF_SECURITY_TOKEN: ${{ secrets.SF_SECURITY_TOKEN }}
       run: python "etl/procesos/carga/03_matricula.py"
+
+    - name: Preparar y validar registros - Calificaciones Area Competencia
+      env:
+        ETL_PUBLICAR_ERRORES: "true"
+        SF_USERNAME: ${{ secrets.SF_USERNAME }}
+        SF_PASSWORD: ${{ secrets.SF_PASSWORD }}
+        SF_SECURITY_TOKEN: ${{ secrets.SF_SECURITY_TOKEN }}
+      run: python "etl/procesos/carga/04_calificaciones_area_competencias.py"
 
     - name: Preparar y validar registros - Ficha Social
       env:
