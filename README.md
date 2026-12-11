@@ -228,13 +228,25 @@ mantienen; el log muestra cuántas filas duplicadas se eliminaron.
 1. Descarga, transforma y prepara los archivos finales de los procesos activos.
 2. Valida los registros contra la metadata de Salesforce y guarda JSON preparados.
    Rechaza vacíos, columnas duplicadas, campos desconocidos, tipos inválidos y requisitos incumplidos.
-3. Guarda los archivos preparados como artefactos de esta ejecución.
+3. Genera `datos_preparados_salesforce.xlsx` desde los JSON preparados, con una
+   hoja por módulo y un resumen de cantidades. Guarda el Excel y los JSON como
+   artefactos de esta ejecución.
 4. Solo con carga manual habilitada desde `main`, recupera esos JSON y vuelve a
    validar todos los objetos antes de realizar cualquier escritura.
 5. Consulta los IDs actuales para reemplazar los registros. No exporta sus datos
    ni genera, sube o requiere un backup de Salesforce.
 6. Espera los resultados de cada lote y verifica los IDs finales. Los errores e
    IDs insertados se guardan en `data/load-results.json`, subido incluso ante fallo.
+
+Para revisar el envío, abre **Actions → ejecución → Artifacts** y descarga
+`excel-envio-salesforce-<run_id>-<intento>`. El ZIP contiene
+`datos_preparados_salesforce.xlsx`, con los nombres de campos API y los valores
+finales, sin filtros adicionales. Conserva DNI como texto y divide un módulo en
+varias hojas si supera el límite de filas de Excel. El artefacto dura 7 días.
+También se genera en ejecuciones de preparación sin carga y, si falla un módulo,
+incluye los módulos que sí dejaron JSON preparados. Si ninguno llegó a prepararse,
+no se genera Excel. El archivo representa lo preparado para enviar; la inserción
+real se confirma en `data/load-results.json`, no por la existencia del Excel.
 
 Todos los objetos, incluida Solicitud Matrícula, usan el orden histórico de
 borrar primero e insertar después. Los resultados de ambas operaciones se comprueban.
